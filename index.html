@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KONPULSE AI</title>
+<style>
+:root {
+  --bg:#080d12;--panel:#101922;--panel2:#15232b;
+  --text:#eaf5ef;--muted:#8ba19a;--green:#9cff38;
+  --border:#263a37;
+}
+body.light {
+  --bg:#edf3f0;--panel:#fff;--panel2:#e5eee9;
+  --text:#17251f;--muted:#63756c;--green:#438c13;
+  --border:#d2dfd8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--panel);border-right:1px solid var(--border);padding:24px 16px;position:fixed;inset:0 auto 0 0;z-index:5}
+.logo{font-size:23px;font-weight:900;color:var(--green);margin:8px 10px 6px}
+.logo span{color:var(--text)}
+.tag{font-size:10px;color:var(--muted);letter-spacing:3px;margin:0 10px 30px}
+.menu-title{font-size:10px;color:var(--muted);margin:22px 10px 10px;letter-spacing:2px}
+.nav{display:flex;gap:12px;align-items:center;width:100%;padding:13px 12px;border:0;background:none;color:var(--muted);text-align:left;border-radius:10px;cursor:pointer;margin:3px 0}
+.nav:hover,.nav.active{background:var(--panel2);color:var(--green)}
+.main{margin-left:245px;width:calc(100% - 245px);padding:26px 32px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:30px}
+.topbar h2{font-size:22px}
+.actions{display:flex;gap:10px;align-items:center}
+select,.search{background:var(--panel);color:var(--text);border:1px solid var(--border);padding:11px;border-radius:9px}
+.search{width:190px}
+.icon-btn{background:var(--panel);color:var(--green);border:1px solid var(--border);padding:10px 13px;border-radius:9px;cursor:pointer}
+.page{display:none}.page.active{display:block}
+.eyebrow{color:var(--green);font-size:11px;letter-spacing:3px;margin-bottom:12px}
+.hero{padding:30px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(120deg,var(--panel),var(--panel2));margin-bottom:22px}
+.hero h1{font-size:clamp(25px,4vw,39px);margin-bottom:12px}
+.hero p{color:var(--muted);line-height:1.7;max-width:650px}
+.green{color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:20px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:19px}
+.card .label{font-size:12px;color:var(--muted)}
+.card .number{font-size:29px;font-weight:800;margin:14px 0 7px}
+.card small{color:var(--green)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:27px 0 14px}
+.section-head h3{font-size:17px}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.bar-area{height:190px;display:flex;align-items:end;justify-content:space-around;gap:12px;padding-top:20px}
+.bar-wrap{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:9px;flex:1}
+.bar{width:70%;max-width:48px;background:linear-gradient(var(--green),#267c42);border-radius:7px 7px 2px 2px;min-height:10px}
+.bar-wrap span{font-size:11px;color:var(--muted)}
+.status{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);font-size:13px}
+.dot{color:var(--green)}
+.module-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.module{cursor:pointer;transition:.2s}
+.module:hover{transform:translateY(-4px);border-color:var(--green)}
+.module .symbol{font-size:28px;margin-bottom:17px}
+.module h3{margin-bottom:9px}
+.module p{font-size:13px;color:var(--muted);line-height:1.6}
+.btn{background:var(--green);color:#101b12;border:0;padding:11px 16px;border-radius:9px;font-weight:bold;cursor:pointer;margin-top:15px}
+.chatbox{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px;min-height:330px}.messages{height:270px;overflow:auto}
+.msg{padding:12px;margin:9px 0;border-radius:10px;background:var(--panel2);max-width:85%;line-height:1.5;font-size:14px}
+.msg.user{margin-left:auto;background:#24442b}
+.chat-input{display:flex;gap:8px;margin-top:12px}
+.chat-input input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:13px;border-radius:9px}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table td,.table th{text-align:left;padding:14px;border-bottom:1px solid var(--border)}
+.table th{color:var(--muted)}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:30px}
+.mobile-menu{display:none}
+@media(max-width:950px){.grid{grid-template-columns:repeat(2,1fr)}.module-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+ .sidebar{display:none;width:245px}.sidebar.open{display:block}
+ .main{margin-left:0;width:100%;padding:18px 14px}
+ .mobile-menu{display:block}
+ .search{display:none}
+ .topbar h2{font-size:17px}
+ .two{grid-template-columns:1fr}
+ .module-grid{grid-template-columns:1fr}
+ .hero{padding:22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="logo">KON<span>PULSE</span> AI</div>
+ <div class="tag">INDUSTRIAL INTELLIGENCE</div>
+ <div class="menu-title">ASOSIY</div>
+ <button class="nav active" data-page="dashboard">◈ Dashboard</button>
+ <button class="nav" data-page="mining">⛏ Konchilik</button>
+ <button class="nav" data-page="electric">⚡ Elektrotexnika</button>
+ <div class="menu-title">SUN'IY INTELLEKT</div>
+ <button class="nav" data-page="chat">✦ AI Assistant</button>
+ <button class="nav" data-page="education">▣ Ta'lim markazi</button>
+ <div class="menu-title">TIZIM</div>
+ <button class="nav" data-page="statistics">▥ Statistika</button>
+ <button class="nav" data-page="about">ⓘ Loyiha haqida</button>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+   <button class="icon-btn mobile-menu" onclick="toggleMenu()">☰</button>
+   <h2 id="pageTitle">Dashboard</h2>
+  </div>
+  <div class="actions">
+   <input class="search" id="search" placeholder="Qidirish...">
+   <select id="language" onchange="changeLanguage()">
+    <option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option>
+   </select>
+   <button class="icon-btn" onclick="toggleTheme()">◐</button>
+  </div>
+ </header>
+
+ <section class="page active" id="dashboard">
+  <div class="hero">
+   <div class="eyebrow">KONPULSE AI / SYSTEM 01</div>
+   <h1>Kelajak sanoati <span class="green">aqlli texnologiyalar</span> bilan.</h1>
+   <p>Konchilik, elektrotexnika va sanoat jarayonlari uchun yagona sun'iy intellekt platformasi. Bilim, tahlil va innovatsiya bir joyda.</p>
+   <button class="btn" onclick="showPage('chat')">AI bilan suhbat →</button>
+  </div>
+  <div class="grid">
+   <div class="card"><div class="label">Platforma holati</div><div class="number green">ONLINE</div><small>Demo rejim</small></div>
+   <div class="card"><div class="label">Modullar</div><div class="number">04</div><small>Asosiy yo'nalishlar</small></div>
+   <div class="card"><div class="label">Interfeys tillari</div><div class="number">03</div><small>UZ / RU / EN</small></div>
+   <div class="card"><div class="label">AI yordamchi</div><div class="number green">READY</div><small>Demo javoblar</small></div>
+  </div>
+  <div class="section-head"><h3>Platforma monitoringi</h3><span class="green">● DEMO DATA</span></div>
+  <div class="two">
+   <div class="card">
+    <h3>Faollik ko'rsatkichi</h3>
+    <p style="font-size:11px;color:var(--muted);margin-top:5px">Namunaviy ma'lumotlar</p>
+    <div class="bar-area">
+     <div class="bar-wrap"><div class="bar" style="height:45%"></div><span>Du</span></div>
+     <div class="bar-wrap"><div class="bar" style="height:70%"></div><span>Se</span></div><div class="bar-wrap"><div class="bar" style="height:55%"></div><span>Ch</span></div>
+     <div class="bar-wrap"><div class="bar" style="height:90%"></div><span>Pa</span></div>
+     <div class="bar-wrap"><div class="bar" style="height:65%"></div><span>Ju</span></div>
+     <div class="bar-wrap"><div class="bar" style="height:80%"></div><span>Sh</span></div>
+     <div class="bar-wrap"><div class="bar" style="height:35%"></div><span>Ya</span></div>
+    </div>
+   </div>
+   <div class="card">
+    <h3>Tizim holati</h3>
+    <div class="status"><span>Interfeys</span><span class="dot">● Faol</span></div>
+    <div class="status"><span>Konchilik moduli</span><span class="dot">● Faol</span></div>
+    <div class="status"><span>AI Chat</span><span class="dot">● Demo</span></div>
+    <div class="status"><span>Ma'lumotlar bazasi</span><span>○ Ulanmagan</span></div>
+   </div>
+  </div>
+  <div class="section-head"><h3>Asosiy modullar</h3></div>
+  <div class="module-grid">
+   <div class="card module" onclick="showPage('mining')"><div class="symbol">⛏️</div><h3>Konchilik AI</h3><p>Konchilik jarayonlari va texnik bilimlar.</p></div>
+   <div class="card module" onclick="showPage('electric')"><div class="symbol">⚡</div><h3>Elektrotexnika</h3><p>Elektr tizimlari va avtomatlashtirish.</p></div>
+   <div class="card module" onclick="showPage('chat')"><div class="symbol">✦</div><h3>AI Assistant</h3><p>Texnik savollar uchun yordamchi.</p></div>
+  </div>
+ </section>
+
+ <section class="page" id="mining">
+  <div class="hero"><div class="eyebrow">MODULE 01</div><h1>⛏ Konchilik <span class="green">AI</span></h1><p>Konchilik sanoati uchun bilim va tahlil markazi.</p></div>
+  <div class="module-grid">
+   <div class="card"><div class="symbol">🏔️</div><h3>Kon geologiyasi</h3><p>Kon jinslari, qatlamlar va geologik tushunchalar.</p></div>
+   <div class="card"><div class="symbol">🚜</div><h3>Kon transporti</h3><p>Kon transport tizimlari haqida ma'lumot.</p></div>
+   <div class="card"><div class="symbol">🛡️</div><h3>Mehnat xavfsizligi</h3><p>Xavfsizlik qoidalari va nazariy bilimlar.</p></div>
+  </div>
+ </section>
+
+ <section class="page" id="electric">
+  <div class="hero"><div class="eyebrow">MODULE 02</div><h1>⚡ Elektro<span class="green">texnika</span></h1><p>Elektr jihozlari, avtomatlashtirish va elektr mexanika bilimlari.</p></div>
+  <div class="module-grid">
+   <div class="card"><div class="symbol">🔌</div><h3>Elektr apparatlari</h3><p>Boshqarish va himoya apparatlari haqida.</p></div>
+   <div class="card"><div class="symbol">⚙️</div><h3>Elektr dvigatellar</h3><p>Elektr mashinalari va ishlash prinsiplari.</p></div>
+   <div class="card"><div class="symbol">📡</div><h3>Avtomatlashtirish</h3><p>Sanoat avtomatikasi asoslari.</p></div>
+  </div>
+ </section>
+
+ <section class="page" id="chat">
+  <div class="hero"><div class="eyebrow">ARTIFICIAL INTELLIGENCE</div><h1>KONPULSE <span class="green">Assistant</span></h1><p>Texnik savollaringizni yozing. Hozircha demo javoblar ishlaydi.</p></div>
+  <div class="chatbox">
+   <div class="messages" id="messages">
+    <div class="msg">Assalomu alaykum! Men KONPULSE AI demo yordamchisiman. Konchilik yoki elektrotexnika bo'yicha savolingizni yozing.</div>
+   </div>
+   <div class="chat-input">
+    <input id="chatInput" placeholder="Savolingizni yozing..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <button class="btn" onclick="sendMessage()">Yuborish</button>
+   </div>
+  </div>
+ </section>
+
+ <section class="page" id="education">
+  <div class="hero"><div class="eyebrow">KNOWLEDGE CENTER</div><h1>Ta'lim <span class="green">markazi</span></h1><p>Texnik bilim va kasbiy rivojlanish uchun o'quv bo'limi.</p></div>
+  <div class="module-grid">
+   <div class="card"><div class="symbol">📘</div><h3>Konchilik asoslari</h3><p>Konchilik terminlari va nazariyasi.</p></div><div class="card"><div class="symbol">🔋</div><h3>Elektr energetikasi</h3><p>Elektr zanjirlari va energiya tizimlari.</p></div>
+   <div class="card"><div class="symbol">💻</div><h3>Dasturlash</h3><p>Raqamli texnologiyalar va algoritmlar.</p></div>
+  </div>
+ </section>
+
+ <section class="page" id="statistics">
+  <div class="hero"><div class="eyebrow">SYSTEM ANALYTICS</div><h1>Platforma <span class="green">statistikasi</span></h1><p>Quyidagi raqamlar interfeys namunasidir, real sanoat o'lchovlari emas.</p></div>
+  <div class="grid">
+   <div class="card"><div class="label">Modullar</div><div class="number">04</div></div>
+   <div class="card"><div class="label">Tillar</div><div class="number">03</div></div>
+   <div class="card"><div class="label">AI rejimi</div><div class="number">DEMO</div></div>
+   <div class="card"><div class="label">Server</div><div class="number">LOCAL</div></div>
+  </div>
+  <div class="card"><h3>Modullar ro'yxati</h3><table class="table"><tr><th>Modul</th><th>Holati</th></tr><tr><td>Dashboard</td><td class="green">Faol</td></tr><tr><td>Konchilik</td><td class="green">Faol</td></tr><tr><td>Elektrotexnika</td><td class="green">Faol</td></tr><tr><td>AI Assistant</td><td>Demo</td></tr></table></div>
+ </section>
+
+ <section class="page" id="about">
+  <div class="hero"><div class="eyebrow">ABOUT THE PROJECT</div><h1>KONPULSE <span class="green">AI</span></h1><p>KONPULSE AI — konchilik, elektrotexnika va sanoat ta'limi uchun ishlab chiqilayotgan raqamli platforma prototipi.</p></div>
+  <div class="card"><h3>Loyiha maqsadi</h3><p style="color:var(--muted);line-height:1.8;margin-top:12px">Sanoat bilimlarini sun'iy intellekt, raqamli tahlil va zamonaviy interfeys bilan birlashtirish. Kelajakda haqiqiy AI modeli, foydalanuvchi profillari va ma'lumotlar bazasi ulanishi rejalashtirilgan.</p></div>
+ </section>
+ <div class="footer">KONPULSE AI © 2026 · INDUSTRIAL INTELLIGENCE PLATFORM · PROTOTYPE</div>
+</main>
+</div>
+
+<script>
+const titles={
+ dashboard:"Dashboard",mining:"Konchilik AI",electric:"Elektrotexnika",
+ chat:"AI Assistant",education:"Ta'lim markazi",
+ statistics:"Statistika",about:"Loyiha haqida"
+};
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+ const page=document.getElementById(id);
+ if(!page)return;
+ page.classList.add("active");
+ const nav=document.querySelector('.nav[data-page="'+id+'"]');
+ if(nav)nav.classList.add("active");
+ document.getElementById("pageTitle").textContent=titles[id]||id;
+ document.getElementById("sidebar").classList.remove("open");
+}
+document.querySelectorAll(".nav").forEach(btn=>{
+ btn.addEventListener("click",()=>showPage(btn.dataset.page));
+});
+
+function toggleTheme(){
+ document.body.classList.toggle("light");
+}
+function toggleMenu(){
+ document.getElementById("sidebar").classList.toggle("open");
+}
+
+function sendMessage(){
+ const input=document.getElementById("chatInput");
+ const value=input.value.trim();
+ if(!value)return;
+ const messages=document.getElementById("messages");
+ const user=document.createElement("div");
+ user.className="msg user";
+ user.textContent=value;
+ messages.appendChild(user);
+ input.value="";
+ const answer=document.createElement("div");
+ answer.className="msg";
+ answer.textContent="Savolingiz qabul qilindi. Bu KONPULSE AI prototipining demo rejimi. Hozircha haqiqiy AI serveriga ulanmagan. Keyingi bosqichda server orqali AI modelini ulashimiz mumkin.";
+ messages.appendChild(answer);
+ messages.scrollTop=messages.scrollHeight;
+}
+
+function changeLanguage(){
+ const lang=document.getElementById("language").value;
+ const messages={
+ uz:"Til o'zbek tiliga tanlandi.",
+ ru:"Выбран русский язык.",
+ en:"English language selected."
+ };
+ alert(messages[lang]);
+}document.getElementById("search").addEventListener("keydown",function(e){
+ if(e.key==="Enter"){
+  const q=this.value.toLowerCase();
+  const found=Object.keys(titles).find(k=>titles[k].toLowerCase().includes(q));
+  if(found)showPage(found);
+  else alert("Bo'lim topilmadi.");
+ }
+});
+</script>
+</body>
+</html>
